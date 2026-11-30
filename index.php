@@ -13,14 +13,14 @@
     <!-- left side menu -->
     <div class="left-side-menu" id="rightSideMenu">
         <div class="permanent-list" id="permanentList">
-            <div class="my-day-task" id="myDayTask">
-                <p>My day</p>
-            </div>
-            <div class="all-task" id="allTask">
-                <p>Task</p>
-            </div>
+            
             <div class="task-list right-side-menu show-container" id="taskList">
-                
+                <div class="my-day-task task-list-content" id="myDayTask">
+                    <p class="listContent" id="myday">My day</p>
+                </div>
+                <div class="all-task task-list-content" id="allTask">
+                    <p class="listContent" id="taskContent">Task</p>
+                </div>    
             </div>
             <div class="show-container"><input type="text" class="list-field hide" id="newListField" value="Untitle List"></div>
         </div>
@@ -30,7 +30,7 @@
 
     <div class="body-center">
         <div class="task-section">
-            <h2>My Day</h2>
+            <h2 class="todo-header" id="todoHeader">My Day</h2>
             <div id="task-container" class="box-todo"></div>
             <div class="show-container completedSection">
                 <button class="completed-button hide" id="completedBtn">Completed</button>

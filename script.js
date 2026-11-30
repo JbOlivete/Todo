@@ -23,10 +23,13 @@ const completedTaskParent = document.getElementById("completedTaskParent");
 const deleteSteps = document.getElementById("deleteSteps");
 const allTask = document.getElementById("allTask");
 const myDayTask = document.getElementById("myDayTask");
+const todoHeader = document.getElementById("todoHeader");
 
 
 // to know if completed task is hidden
 let isHide = "";
+// to stay the user at same interface
+let state = "myday";
 
 getTask();
 getList();
@@ -56,7 +59,7 @@ addTask.addEventListener('keydown', function(event) {
             addTask.value = '';
             
             setTimeout(() => {
-            getTask();
+            getTask(state);
             }, 250);
             
         }
@@ -89,7 +92,7 @@ function getTask(request){
                     data.forEach(task => {
                     const dateCreated = task.date_created;
                     // get all task
-                    if(request === "all task"){
+                    if(request === "taskContent"){
                         const status = parseInt(task.Completed);
                         if(status === 0){
                             taskHolder += `<div class="todo-container" id="todo-container"> 
@@ -153,6 +156,7 @@ function getTask(request){
                     }
                      
                 });
+                // to hide
                 const numberOfChild = completedTaskContainer.children.length;
                 const numberOfTask = getTaskContainer.children.length;
 
@@ -231,7 +235,7 @@ function getList(){
             let taskList = "";
             data.forEach(taskL => {
                 taskList = `<div class="task-list-content" id="taskListContent">
-                    <p class="listContent" id="${taskL.ID}">${taskL.List}</p>
+                    <p class="listContent" id="${parseInt(taskL.ID)}">${taskL.List}</p>
                 </div>`
 
                 taskListContainer.innerHTML += taskList;
@@ -369,7 +373,7 @@ deleteBtn.addEventListener("click", () => {
     deleteModal.style.display = 'none';
     deleteTask(taskId);
     setTimeout(() => {
-    getTask();
+    getTask(state);
     }, 250);
   
 });
@@ -392,7 +396,7 @@ fieldSideMenu.addEventListener("keydown", (event) => {
             })
             
             setTimeout(() => {
-            getTask();
+            getTask(state);
             }, 250);
         }
     }
@@ -411,7 +415,7 @@ getTaskContainer.addEventListener("change", (event) => {
         completedTask(taskId, taskStatus);
         console.log("id:", taskId);
         setTimeout(() => {
-            getTask();
+            getTask(state);
         }, 200);
     }
     
@@ -443,7 +447,7 @@ completedTaskContainer.addEventListener("change", (event) => {
         console.log("id:", taskId);
 
         setTimeout(() => {
-            getTask();
+            getTask(state);
         }, 250);
     }
 })
@@ -559,44 +563,21 @@ listModal.addEventListener("click", (event) => {
 taskListContainer.addEventListener("click", (event) => {
     const listOption = event.target.closest(".task-list-content");
     const p = listOption.querySelector(".listContent");
-    const listId = parseInt(p.id);
+    let listId = p.id;
+    const listTitle = p.textContent;
 
+    todoHeader.textContent = listTitle;
+    
+    if(listId === "myday" || listId === "taskContent"){
+
+    }else{
+        listId = parseInt(listId);
+    }
+    console.log(typeof listId);
+    
     if(listOption){
         getTask(listId);
-        // fetch('phpscript/getTask.php')
-        // .then(response => {
-        //     if(!response.ok){
-        //         throw new Error('network not response')
-        //     }
-        //     return response.json();
-        // })
-        // .then(data => {
-        //     let unfinishTask = "";
-        //     let completedTask = "";
-        //     data.forEach(task => {
-        //         const listTaskId = parseInt(task.group_list);
-                
-        //         if(data.length === 0){
-        //             getTaskContainer.innerHTML = "No task";
-        //         }else{
-        //             if(listId === listTaskId){
-        //                 const status = parseInt(task.Completed);
-        //                 if(status === 0){
-        //                     unfinishTask += `<div class="todo-container" id="todo-container"> 
-        //                         <input type="checkbox" id="task-checkbox" name="task-checkbox" class="task-checkbox" data-list-group="${task.group_list}"><p id="${task.ID}" class="task-item"> ${task.Task}</p>
-        //                     </div>`;
-        //                     getTaskContainer.innerHTML = unfinishTask;
-        //                 }else{
-        //                     completedTask += `<div class="todo-container" id="todo-container"> 
-        //                         <input type="checkbox" id="task-checkbox" name="task-checkbox" class="task-checkbox" checked><p id="${task.ID}" class="task-item" data-list-group="${task.group_list}"> ${task.Task}</p>
-        //                     </div>`;
-        //                     completedTaskContainer.innerHTML = completedTask;
-        //                 }
-        //             }
-        //         }
-        //     });
-            
-        // })
+        state = listId;
     }
 })
 
