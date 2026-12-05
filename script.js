@@ -30,6 +30,8 @@ const todoHeader = document.getElementById("todoHeader");
 let isHide = "";
 // to stay the user at same interface
 let state = "myday";
+// to add task on correct list;
+let currentListId = "";
 
 getTask();
 getList();
@@ -45,7 +47,8 @@ addTask.addEventListener('keydown', function(event) {
 
             const data = {
                 date: currentDate,
-                task: inputValue
+                task: inputValue,
+                id: currentListId
             }
             
             fetch('phpscript/insertTask.php', {
@@ -94,21 +97,24 @@ function getTask(request){
                     // get all task
                     if(request === "taskContent"){
                         const status = parseInt(task.Completed);
-                        if(status === 0){
-                            taskHolder += `<div class="todo-container" id="todo-container"> 
-                                <input type="checkbox" id="task-checkbox" name="task-checkbox" class="task-checkbox" data-list-group="${task.group_list}"><p id="${task.ID}" class="task-item"> ${task.Task}</p>
-                            </div>`;
-                            
-                            getTaskContainer.innerHTML = taskHolder;
-                        }else{
-                            completeTask += `<div class="todo-container" id="todo-container"> 
-                                <input type="checkbox" id="task-checkbox" name="task-checkbox" class="task-checkbox" checked><p id="${task.ID}" class="task-item" data-list-group="${task.group_list}"> ${task.Task}</p>
-                            </div>`;
+                        const groupList = task.group_list;
+                        if(groupList === "0"){
+                            if(status === 0){
+                                taskHolder += `<div class="todo-container" id="todo-container"> 
+                                    <input type="checkbox" id="task-checkbox" name="task-checkbox" class="task-checkbox" data-list-group="${task.group_list}"><p id="${task.ID}" class="task-item"> ${task.Task}</p>
+                                </div>`;
+                                
+                                getTaskContainer.innerHTML = taskHolder;
+                            }else{
+                                completeTask += `<div class="todo-container" id="todo-container"> 
+                                    <input type="checkbox" id="task-checkbox" name="task-checkbox" class="task-checkbox" checked><p id="${task.ID}" class="task-item" data-list-group="${task.group_list}"> ${task.Task}</p>
+                                </div>`;
 
-                            completedTaskContainer.innerHTML = completeTask;
-                            
-                            completedBtn.classList.remove("hide");
-                            completedTaskParent.classList.remove("hide");
+                                completedTaskContainer.innerHTML = completeTask;
+                                
+                                completedBtn.classList.remove("hide");
+                                completedTaskParent.classList.remove("hide");
+                            }
                         }
                     }else if(isNum === "number"){
                        if(request === parseInt(task.group_list)){
@@ -131,7 +137,8 @@ function getTask(request){
                             }
                        }
                     }else {
-                        if(dateCreated === currentDate){
+                        const groupList = parseInt(task.group_list);
+                        if(dateCreated === currentDate && groupList === 0){
                             const status = parseInt(task.Completed);
                             if(status === 0){
                                 taskHolder += `<div class="todo-container" id="todo-container"> 
@@ -234,7 +241,7 @@ function getList(){
         .then(data => {
             let taskList = "";
             data.forEach(taskL => {
-                taskList = `<div class="task-list-content" id="taskListContent">
+                taskList = `<div class="task-list-content show-container" id="taskListContent">
                     <p class="listContent" id="${parseInt(taskL.ID)}">${taskL.List}</p>
                 </div>`
 
@@ -561,6 +568,7 @@ listModal.addEventListener("click", (event) => {
 })
 
 taskListContainer.addEventListener("click", (event) => {
+    taskListContainer.style.userSelect = "none";
     const listOption = event.target.closest(".task-list-content");
     const p = listOption.querySelector(".listContent");
     let listId = p.id;
@@ -569,9 +577,10 @@ taskListContainer.addEventListener("click", (event) => {
     todoHeader.textContent = listTitle;
     
     if(listId === "myday" || listId === "taskContent"){
-
+        currentListId = "";
     }else{
         listId = parseInt(listId);
+        currentListId = listId;
     }
     console.log(typeof listId);
     

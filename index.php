@@ -15,10 +15,10 @@
         <div class="permanent-list" id="permanentList">
             
             <div class="task-list right-side-menu show-container" id="taskList">
-                <div class="my-day-task task-list-content" id="myDayTask">
+                <div class="my-day-task task-list-content show-container" id="myDayTask">
                     <p class="listContent" id="myday">My day</p>
                 </div>
-                <div class="all-task task-list-content" id="allTask">
+                <div class="all-task task-list-content show-container" id="allTask">
                     <p class="listContent" id="taskContent">Task</p>
                 </div>    
             </div>
